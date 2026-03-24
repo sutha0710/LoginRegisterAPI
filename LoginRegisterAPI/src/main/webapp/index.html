@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Spotknack - Member Login</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); width: 360px; text-align: center; }
+        h2 { margin-bottom: 20px; color: #333; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn-login { background: #1877f2; color: white; }
+        .btn-reg { background: #42b72a; color: white; }
+        #status { margin-top: 15px; padding: 10px; border-radius: 6px; display: none; font-size: 14px; }
+        .error { background: #ffebe9; color: #d93025; border: 1px solid #f8d7da; }
+        .success { background: #e7f3ff; color: #1877f2; border: 1px solid #cce5ff; }
+        .forgot { display: block; margin-top: 15px; color: #1877f2; text-decoration: none; font-size: 13px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Member Access</h2>
+    <input type="email" id="email" placeholder="please enter this Email (suthamathi.2405150@srec.ac.in)">
+    <input type="password" id="password" placeholder="Password (1234)">
+
+    <button class="btn btn-login" onclick="sendData('login')">Login</button>
+    <button class="btn btn-reg" onclick="sendData('register')">Create Account</button>
+    
+    <div id="status"></div>
+    <span class="forgot" onclick="forgot()">Forgot Password?</span>
+</div>
+
+<script>
+    function sendData(endpoint) {
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        if(!email || !password) {
+            updateStatus("Please fill all fields", "error");
+            return;
+        }
+
+        fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email, password: password })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                if(endpoint === 'login') {
+                    updateStatus(" \nLogin Success! Redirecting...", "success");
+                    // MOVE TO NEXT PAGE
+                    setTimeout(() => { window.location.href = "dashboard.html"; }, 1000);
+                } else {
+                    updateStatus("Account Created! You can now Login.", "success");
+                    document.getElementById('password').value = ""; // Clear password after register
+                }
+            } else {
+                updateStatus(data.message, "error");
+            }
+        })
+        .catch(() => updateStatus("Connection Error. Is Tomcat running?", "error"));
+    }
+
+    function updateStatus(msg, type) {
+        const s = document.getElementById('status');
+        s.innerText = msg;
+        s.className = type;
+        s.style.display = 'block';
+    }
+
+    function forgot() {
+        let e = prompt("Enter your email for a reset link:");
+        if(e) alert("Reset link sent to " + e);
+    }
+</script>
+</body>
+</html>
